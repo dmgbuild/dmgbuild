@@ -1,6 +1,6 @@
 [build-system]
 requires = [
-    "setuptools==84.0.0",
+    "setuptools==84.2.1",
     "setuptools_scm==10.3.4",
 ]
 build-backend = "setuptools.build_meta"
@@ -63,7 +63,7 @@ package = [
 ]
 
 pre-commit = [
-    "prek == 0.5.4",
+    "prek == 0.5.12",
 ]
 
 towncrier = [
@@ -71,12 +71,12 @@ towncrier = [
 ]
 
 test = [
-    "coverage == 7.16.2",
-    "pytest == 9.1.1",
+    "coverage == 7.17.5",
+    "pytest == 9.2.0",
 ]
 
 tox = [
-    "tox-uv == 1.36.0"
+    "tox-uv == 1.37.10"
 ]
 
 dev = [
@@ -88,9 +88,9 @@ dev = [
 # Docs are always built on Py3.14; see RTD and tox config files.
 docs = [
     "griffe-sphinx == 0.3.1",
-    "mkdocstrings-python == 2.0.10",
-    "pyspelling==2.13",
-    "zensical == 0.1.1",
+    "mkdocstrings-python == 2.0.11",
+    "pyspelling==2.14",
+    "zensical == 0.1.4",
 ]
 
 [tool.setuptools_scm]
