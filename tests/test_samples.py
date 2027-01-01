@@ -3,6 +3,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from ds_store import DSStore
 
 import dmgbuild
 from dmgbuild.core import DMGError
@@ -54,6 +55,48 @@ def test_sample_json(tmp_path):
     )
 
     assert target.exists()
+
+
+@pytest.mark.parametrize("visible_columns", [[], ["kind", "name"]])
+def test_list_columns(tmp_path, visible_columns):
+    """Every Finder list column has the requested visibility and a unique index."""
+    mount_point = None
+    columns = {}
+
+    def read_finder_settings(event):
+        nonlocal mount_point
+        if (
+            event["type"] == "command::finished"
+            and event.get("command") == "diskutil::attach"
+        ):
+            mount_point = next(
+                Path(entity["mount-point"])
+                for entity in event["output"]["system-entities"]
+                if entity.get("mount-point")
+            )
+        elif (
+            event["type"] == "operation::finished"
+            and event.get("operation") == "dsstore::create"
+        ):
+            with DSStore.open(str(mount_point / ".DS_Store"), "r") as store:
+                columns.update(store["."]["lsvp"]["columns"])
+
+    dmgbuild.build_dmg(
+        str(tmp_path / "out.dmg"),
+        "Test",
+        settings={
+            "size": "2m",
+            "default_view": "list-view",
+            "list_columns": visible_columns,
+        },
+        callback=read_finder_settings,
+    )
+
+    ordered = sorted(columns.values(), key=lambda column: column["index"])
+    assert [column["identifier"] for column in ordered if column["visible"]] == (
+        visible_columns
+    )
+    assert [column["index"] for column in ordered] == list(range(10))
 
 
 def test_no_partition_map(tmp_path):

@@ -437,10 +437,8 @@ def build_dmg(
     }
 
     lsvp["columns"] = {}
-    cndx = {}
 
     for n, column in enumerate(options["list_columns"]):
-        cndx[column] = n
         width = options["list_column_widths"].get(column, default_widths[column])
         asc = (
             options["list_column_sort_directions"].get(
@@ -458,16 +456,16 @@ def build_dmg(
         }
 
     n = len(options["list_columns"])
-    for k in columns:
-        if cndx.get(k) is None:
-            cndx[k] = n
-            width = default_widths[k]
-            asc = default_sort_directions[k] == "ascending"
+    for column, identifier in columns.items():
+        if column in options["list_columns"]:
+            continue
+        width = default_widths[column]
+        asc = default_sort_directions[column] == "ascending"
 
-        lsvp["columns"][columns[column]] = {
+        lsvp["columns"][identifier] = {
             "index": n,
             "width": width,
-            "identifier": columns[column],
+            "identifier": identifier,
             "visible": False,
             "ascending": asc,
         }
